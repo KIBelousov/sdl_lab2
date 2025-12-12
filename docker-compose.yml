@@ -1,0 +1,27 @@
+services:
+  lab2_db:
+    build: ./db
+    environment:
+      POSTGRES_PASSWORD: root
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    container_name: lab2_db
+
+  lab2_app:
+    image: lab1/pinger:1.0
+    env_file:
+      - ./.env
+    depends_on:
+      - lab2_db
+    container_name: lab2_app
+    restart: unless-stopped
+    volumes:
+      - ./.env:/.env:ro
+      - /var/log/pinger:/var/log/pinger
+    command: ["python", "main.py"]
+
+volumes:
+  dbdata:
+
